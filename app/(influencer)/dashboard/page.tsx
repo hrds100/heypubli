@@ -184,6 +184,7 @@ export default async function DashboardPage() {
       instagram={instagram}
       connectUrl={connectUrl}
       shareLink={shareLink}
+      referralTag={fallbackProfile.referral_tag}
       clicks={clicks}
       sales={confirmedSales.length}
       earnings={earnings}

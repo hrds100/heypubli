@@ -63,6 +63,8 @@ interface DashboardHomeProps {
   instagram: InstagramData | null;
   connectUrl?: string;
   shareLink: string | null;
+  /** The bare tag ("maria-silva") — doubles as a typeable code at checkout. */
+  referralTag?: string | null;
   clicks: number;
   sales: number;
   earnings: number;
@@ -289,11 +291,13 @@ function BioLinkReminderCard({ shareLink }: { shareLink: string | null }) {
 
 function TrackingLinkCard({
   shareLink,
+  referralTag,
   clicks,
   sales,
   earnings,
 }: {
   shareLink: string | null;
+  referralTag: string | null;
   clicks: number;
   sales: number;
   earnings: number;
@@ -321,6 +325,21 @@ function TrackingLinkCard({
           <p className="rounded-lg border border-dashed border-border p-3 text-sm text-foreground-secondary">
             Seu link estará disponível em instantes.
           </p>
+        )}
+
+        {referralTag && (
+          <div className="space-y-2">
+            <p className="text-sm text-foreground-secondary">
+              Ou compartilhe seu código — quem preferir pode digitá-lo direto no site na
+              hora da compra:
+            </p>
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-background-secondary p-2 pl-3">
+              <span className="min-w-0 flex-1 truncate text-base font-bold tracking-wide text-foreground">
+                {referralTag}
+              </span>
+              <CopyLinkButton url={referralTag} />
+            </div>
+          </div>
         )}
 
         <div className="grid grid-cols-3 gap-3 border-t border-border pt-4">
@@ -469,6 +488,7 @@ export function DashboardHome({
   instagram,
   connectUrl = "/api/instagram/connect",
   shareLink,
+  referralTag = null,
   clicks,
   sales,
   earnings,
@@ -503,6 +523,7 @@ export function DashboardHome({
 
           <TrackingLinkCard
             shareLink={shareLink}
+            referralTag={referralTag}
             clicks={clicks}
             sales={sales}
             earnings={earnings}
