@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { INSTAGRAM_ENABLED } from "@/lib/flags";
+import { EmailSignupForm } from "@/features/email-signup";
 import { IgSignupForm } from "@/features/ig-login";
 import { SIGNUP_COOKIE } from "@/lib/ig-auth-cookies";
 
@@ -46,7 +48,9 @@ export default async function CadastroPage({
         </Link>
         <h1 className="text-3xl font-bold text-foreground">Crie sua conta</h1>
         <p className="mt-2 text-foreground-secondary">
-          Comece a ganhar com o seu Instagram
+          {INSTAGRAM_ENABLED
+            ? "Comece a ganhar com o seu Instagram"
+            : "Comece a ganhar indicando produtos que você ama"}
         </p>
       </div>
 
@@ -54,20 +58,22 @@ export default async function CadastroPage({
         <div className="rounded-lg bg-error/10 px-4 py-3 text-sm text-error">{erro}</div>
       )}
 
-      <IgSignupForm defaults={defaults} />
+      {INSTAGRAM_ENABLED ? <IgSignupForm defaults={defaults} /> : <EmailSignupForm />}
 
-      <p className="text-xs text-foreground-secondary">
-        Use uma conta Profissional do Instagram (Criador ou Empresa).{" "}
-        <a
-          href="https://www.instagram.com/accounts/convert_to_professional_account/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-medium text-accent hover:underline"
-        >
-          Ativar agora
-        </a>{" "}
-        — é grátis.
-      </p>
+      {INSTAGRAM_ENABLED && (
+        <p className="text-xs text-foreground-secondary">
+          Use uma conta Profissional do Instagram (Criador ou Empresa).{" "}
+          <a
+            href="https://www.instagram.com/accounts/convert_to_professional_account/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-accent hover:underline"
+          >
+            Ativar agora
+          </a>{" "}
+          — é grátis.
+        </p>
+      )}
 
       <p className="text-sm text-foreground-secondary">
         Já tem conta?{" "}

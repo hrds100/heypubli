@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
 
+// The Instagram signup/connect flows only exist when the flag is on
+// (NEXT_PUBLIC_INSTAGRAM_ENABLED=true — see lib/flags.ts). With Instagram
+// hidden, /cadastro is the email flow covered by email-signup.spec.ts.
+const INSTAGRAM_ENABLED = process.env.NEXT_PUBLIC_INSTAGRAM_ENABLED === "true";
+
 test("login page offers email magic-link sign-in", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByLabel("Email")).toBeVisible();
@@ -13,6 +18,7 @@ test("login page offers email magic-link sign-in", async ({ page }) => {
 test("signup collects name/email/WhatsApp before Instagram, gated by terms", async ({
   page,
 }) => {
+  test.skip(!INSTAGRAM_ENABLED, "Instagram flows are hidden (lib/flags.ts)");
   await page.goto("/cadastro");
   await expect(page.getByLabel("Nome", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Sobrenome")).toBeVisible();
@@ -50,12 +56,22 @@ test("terms page explains we publish stories/feed/reels", async ({ page }) => {
 });
 
 test("start route redirects to Outstand's Instagram OAuth", async ({ page }) => {
+  test.skip(!INSTAGRAM_ENABLED, "Instagram flows are hidden (lib/flags.ts)");
   // Don't follow the external redirect — just assert where it points.
   const res = await page.request.get("/api/auth/instagram/start", {
     maxRedirects: 0,
   });
   expect(res.status()).toBe(307);
   expect(res.headers()["location"]).toContain("outstand.so");
+});
+
+test("start route is closed while Instagram is hidden", async ({ page }) => {
+  test.skip(INSTAGRAM_ENABLED, "Only applies while Instagram is hidden");
+  const res = await page.request.get("/api/auth/instagram/start", {
+    maxRedirects: 0,
+  });
+  expect(res.status()).toBe(307);
+  expect(res.headers()["location"]).toContain("/login");
 });
 
 test("protected route redirects anonymous users to login", async ({ page }) => {

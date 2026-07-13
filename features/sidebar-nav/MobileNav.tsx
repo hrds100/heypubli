@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { INSTAGRAM_ENABLED } from "@/lib/flags";
 import {
   Home,
   Calendar,
@@ -23,9 +24,12 @@ import {
   X,
 } from "lucide-react";
 
+// Métricas is Instagram-only data — hidden while Instagram is off (lib/flags.ts).
 const influencerItems = [
   { label: "Início", href: "/dashboard", icon: Home },
-  { label: "Métricas", href: "/metricas", icon: BarChart3 },
+  ...(INSTAGRAM_ENABLED
+    ? [{ label: "Métricas", href: "/metricas", icon: BarChart3 }]
+    : []),
   { label: "Calendário", href: "/calendario", icon: Calendar },
   { label: "Vendas", href: "/vendas", icon: DollarSign },
   { label: "Configurações", href: "/configuracoes", icon: Settings },

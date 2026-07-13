@@ -80,6 +80,99 @@ export async function verifyLoginCode(
   redirect(isAdmin ? "/admin" : "/dashboard");
 }
 
+// Email signup, step 1: validate the /cadastro form and email an OTP code.
+// shouldCreateUser:true makes GoTrue create the auth user on the spot; the
+// handle_new_user trigger then builds the profile (referral_tag included) from
+// the metadata we pass here. WhatsApp rides along in the metadata because the
+// trigger doesn't map it — verifySignupCode copies it into the profile.
+export async function sendSignupCode(
+  formData: FormData,
+): Promise<{ sent?: boolean; email?: string; error?: string }> {
+  const firstName = (formData.get("first_name") as string)?.trim();
+  const lastName = (formData.get("last_name") as string)?.trim();
+  const email = (formData.get("email") as string)?.trim().toLowerCase();
+  const whatsapp = (formData.get("whatsapp") as string)?.trim();
+
+  if (!firstName || !lastName) {
+    return { error: "Informe seu nome e sobrenome" };
+  }
+  if (!email || !email.includes("@")) {
+    return { error: "Informe um email válido" };
+  }
+  if ((whatsapp ?? "").replace(/\D/g, "").length < 12) {
+    return { error: "Informe um WhatsApp válido com DDD" };
+  }
+  if (!formData.get("terms")) {
+    return { error: "Aceite os termos para continuar" };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: {
+      shouldCreateUser: true,
+      data: { first_name: firstName, last_name: lastName, whatsapp },
+    },
+  });
+
+  if (error) {
+    return {
+      error: /rate|second|frequency/i.test(error.message)
+        ? "Aguarde um minuto antes de pedir um novo código."
+        : "Não foi possível enviar o código. Verifique o email e tente novamente.",
+    };
+  }
+  return { sent: true, email };
+}
+
+// Email signup, step 2: the typed code proves the email is real. On success the
+// session cookie is set; existing accounts short-circuit to their usual home.
+export async function verifySignupCode(
+  formData: FormData,
+): Promise<{ error?: string } | undefined> {
+  const email = (formData.get("email") as string)?.trim().toLowerCase();
+  const code = (formData.get("code") as string)?.trim().replace(/\s+/g, "");
+
+  if (!email || !email.includes("@")) {
+    return { error: "Informe um email válido" };
+  }
+  if (!code || !/^\d{6,10}$/.test(code)) {
+    return { error: "Informe o código de 8 dígitos do email" };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.verifyOtp({
+    email,
+    token: code,
+    type: "email",
+  });
+
+  if (error || !data.user) {
+    return {
+      error:
+        "Código inválido ou expirado. Use o código do email mais recente ou peça um novo.",
+    };
+  }
+
+  const whatsapp = (data.user.user_metadata?.whatsapp as string | undefined) ?? null;
+  if (whatsapp) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await (supabase.from("profiles") as any)
+      .update({ whatsapp })
+      .eq("id", data.user.id)
+      .is("whatsapp", null);
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("is_admin, onboarding_complete")
+    .eq("id", data.user.id)
+    .single<{ is_admin: boolean; onboarding_complete: boolean }>();
+
+  if (profile?.is_admin) redirect("/admin");
+  redirect(profile?.onboarding_complete ? "/dashboard" : "/onboarding");
+}
+
 export async function signUp(formData: FormData) {
   const supabase = await createClient();
 

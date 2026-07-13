@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { OnboardingWizard } from "@/features/onboarding";
 import { getAllSectors } from "@/lib/data";
 import { getPostingSettingsAdmin } from "@/lib/data/outstand";
+import { INSTAGRAM_ENABLED } from "@/lib/flags";
 import type { Sector } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export default async function OnboardingPage() {
         sectors={sectors as Sector[]}
         userName={userName}
         connectUrl={connectUrl}
+        instagramEnabled={INSTAGRAM_ENABLED}
       />
     </Suspense>
   );

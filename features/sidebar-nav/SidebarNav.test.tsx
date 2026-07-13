@@ -6,10 +6,14 @@ describe("SidebarNav", () => {
   it("renders all influencer menu items", () => {
     render(<SidebarNav variant="influencer" />);
     expect(screen.getByText("Início")).toBeInTheDocument();
-    expect(screen.getByText("Métricas")).toBeInTheDocument();
     expect(screen.getByText("Calendário")).toBeInTheDocument();
     expect(screen.getByText("Vendas")).toBeInTheDocument();
     expect(screen.getByText("Configurações")).toBeInTheDocument();
+  });
+
+  it("hides Métricas while Instagram is disabled (NEXT_PUBLIC_INSTAGRAM_ENABLED unset)", () => {
+    render(<SidebarNav variant="influencer" />);
+    expect(screen.queryByText("Métricas")).not.toBeInTheDocument();
   });
 
   it("renders all admin menu items", () => {

@@ -3,6 +3,7 @@ import { getPostingSettingsAdmin } from "@/lib/data/outstand";
 import { getAuthUrl } from "@/lib/integrations/outstand";
 import { STATE_COOKIE, SIGNUP_COOKIE, authCookieOptions } from "@/lib/ig-auth-cookies";
 import { igSignupSchema } from "@/schemas";
+import { INSTAGRAM_ENABLED } from "@/lib/flags";
 
 async function outstandAuthUrl(origin: string, state: string): Promise<string | null> {
   const settings = await getPostingSettingsAdmin();
@@ -28,6 +29,7 @@ function withStateCookie(res: NextResponse, state: string, origin: string) {
 // GET — "Sign in with Instagram" for returning influencers (no data collected).
 export async function GET(request: Request) {
   const { origin } = new URL(request.url);
+  if (!INSTAGRAM_ENABLED) return NextResponse.redirect(`${origin}/login`);
   const state = crypto.randomUUID();
   const authUrl = await outstandAuthUrl(origin, state);
   if (!authUrl) {
@@ -43,6 +45,7 @@ export async function GET(request: Request) {
 // POST — sign-up: collect name + email + WhatsApp FIRST, stash it, then go to Instagram.
 export async function POST(request: Request) {
   const { origin } = new URL(request.url);
+  if (!INSTAGRAM_ENABLED) return NextResponse.redirect(`${origin}/cadastro`, 303);
   const form = await request.formData();
 
   const parsed = igSignupSchema.safeParse({
