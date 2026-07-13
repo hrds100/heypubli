@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardSettings } from "@/features/dashboard-settings";
+import { INSTAGRAM_ENABLED } from "@/lib/flags";
 import { getInstagramConnection, getAllSectors, getInfluencerSectors } from "@/lib/data";
 import { getPostingSettingsAdmin } from "@/lib/data/outstand";
 import type { Profile } from "@/types/database";
@@ -44,6 +45,7 @@ export default async function ConfiguracoesPage() {
       instagramConnected={!!instagram}
       instagramUsername={instagram ? `@${instagram.ig_username}` : null}
       connectUrl={connectUrl}
+      instagramEnabled={INSTAGRAM_ENABLED}
     />
   );
 }

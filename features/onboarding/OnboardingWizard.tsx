@@ -14,18 +14,21 @@ interface OnboardingWizardProps {
   sectors: Sector[];
   userName: string;
   connectUrl?: string;
+  /** When false the Instagram-connect step is skipped entirely (see lib/flags.ts). */
+  instagramEnabled?: boolean;
 }
 
 export function OnboardingWizard({
   sectors,
   userName,
   connectUrl = "/api/instagram/connect",
+  instagramEnabled = true,
 }: OnboardingWizardProps) {
   const searchParams = useSearchParams();
   const igConnected = searchParams.get("ig_connected") === "true";
   const igError = searchParams.get("ig_error");
 
-  const [step, setStep] = useState(igConnected ? 4 : 2);
+  const [step, setStep] = useState(!instagramEnabled || igConnected ? 4 : 2);
   const [contentTopics, setContentTopics] = useState<string[]>([]);
   const [profile, setProfile] = useState({
     date_of_birth: "",
@@ -109,7 +112,10 @@ export function OnboardingWizard({
         </div>
 
         <div className="rounded-2xl border border-border bg-background p-8 shadow-sm">
-          <StepIndicator currentStep={step === 2 ? 1 : step - 2} totalSteps={4} />
+          <StepIndicator
+            currentStep={instagramEnabled ? (step === 2 ? 1 : step - 2) : step - 3}
+            totalSteps={instagramEnabled ? 4 : 3}
+          />
 
           {error && (
             <div className="mt-4 rounded-lg bg-error/10 px-4 py-3 text-sm text-error">
@@ -323,13 +329,18 @@ export function OnboardingWizard({
 
           {step >= 3 && step <= 5 && (
             <div className="mt-8 flex items-center justify-between">
-              <button
-                onClick={() => setStep(step - 1)}
-                className="flex items-center gap-1 text-sm font-medium text-foreground-secondary hover:text-foreground"
-              >
-                <ChevronLeft size={16} />
-                Voltar
-              </button>
+              {/* With Instagram hidden, step 4 is the first screen — no "back". */}
+              {!instagramEnabled && step === 4 ? (
+                <span />
+              ) : (
+                <button
+                  onClick={() => setStep(step - 1)}
+                  className="flex items-center gap-1 text-sm font-medium text-foreground-secondary hover:text-foreground"
+                >
+                  <ChevronLeft size={16} />
+                  Voltar
+                </button>
+              )}
               <button
                 onClick={handleAdvance}
                 disabled={!canAdvance() || isPending}

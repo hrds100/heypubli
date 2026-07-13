@@ -98,6 +98,8 @@ interface DashboardSettingsProps {
   instagramConnected: boolean;
   instagramUsername: string | null;
   connectUrl?: string;
+  /** When false the Instagram-connection section is hidden (see lib/flags.ts). */
+  instagramEnabled?: boolean;
 }
 
 export function DashboardSettings({
@@ -105,6 +107,7 @@ export function DashboardSettings({
   instagramConnected,
   instagramUsername,
   connectUrl = "/api/instagram/connect",
+  instagramEnabled = true,
 }: DashboardSettingsProps) {
   const [country, setCountry] = useState(profile.address_country || "BR");
   const [dialCode, setDialCode] = useState("+55");
@@ -327,40 +330,42 @@ export function DashboardSettings({
         </div>
       </section>
 
-      <section className="rounded-xl border border-border p-4">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-foreground-secondary">
-          Conexão Instagram
-        </h2>
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#F56040] via-[#E1306C] to-[#C13584]">
-            <AtSign size={18} className="text-white" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-medium truncate">
-              {instagramConnected ? instagramUsername : "Não conectado"}
-            </p>
-            <p className="text-xs text-foreground-secondary">
-              {instagramConnected ? "Conta conectada" : "Conecte para começar"}
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            {instagramConnected && (
-              <button
-                type="button"
-                className="rounded-lg border border-error/30 px-3 py-2 text-sm font-medium text-error hover:bg-error/10 transition-colors"
+      {instagramEnabled && (
+        <section className="rounded-xl border border-border p-4">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-foreground-secondary">
+            Conexão Instagram
+          </h2>
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#F56040] via-[#E1306C] to-[#C13584]">
+              <AtSign size={18} className="text-white" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-medium truncate">
+                {instagramConnected ? instagramUsername : "Não conectado"}
+              </p>
+              <p className="text-xs text-foreground-secondary">
+                {instagramConnected ? "Conta conectada" : "Conecte para começar"}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {instagramConnected && (
+                <button
+                  type="button"
+                  className="rounded-lg border border-error/30 px-3 py-2 text-sm font-medium text-error hover:bg-error/10 transition-colors"
+                >
+                  Desconectar
+                </button>
+              )}
+              <a
+                href={connectUrl}
+                className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-background-secondary"
               >
-                Desconectar
-              </button>
-            )}
-            <a
-              href={connectUrl}
-              className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-background-secondary"
-            >
-              {instagramConnected ? "Reconectar" : "Conectar"}
-            </a>
+                {instagramConnected ? "Reconectar" : "Conectar"}
+              </a>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="rounded-xl border border-error/20 p-4">
         <div className="flex items-center gap-3">

@@ -69,6 +69,8 @@ interface DashboardHomeProps {
   campaignStatus: MyCampaignStatus | null;
   // Their referral link isn't in the Instagram bio yet (checked via the API).
   bioLinkMissing?: boolean;
+  /** When false every Instagram card is hidden (see lib/flags.ts). */
+  instagramEnabled?: boolean;
 }
 
 const MEDIA_TYPE_LABELS: Record<PostMediaType, string> = {
@@ -472,6 +474,7 @@ export function DashboardHome({
   earnings,
   campaignStatus,
   bioLinkMissing = false,
+  instagramEnabled = true,
 }: DashboardHomeProps) {
   return (
     <div className="space-y-5 p-6">
@@ -479,21 +482,24 @@ export function DashboardHome({
         Olá, {profile.first_name}! Bem-vindo à NextPubli
       </h1>
 
-      {bioLinkMissing && <BioLinkReminderCard shareLink={shareLink} />}
+      {instagramEnabled && bioLinkMissing && (
+        <BioLinkReminderCard shareLink={shareLink} />
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Left column */}
         <div className="space-y-5">
           <CampaignStatusCard status={campaignStatus} />
 
-          {instagram?.isConnected ? (
-            <>
-              <InstagramCard ig={instagram} />
-              <ConnectAccountCard connectUrl={connectUrl} />
-            </>
-          ) : (
-            <ConnectFirstCard connectUrl={connectUrl} />
-          )}
+          {instagramEnabled &&
+            (instagram?.isConnected ? (
+              <>
+                <InstagramCard ig={instagram} />
+                <ConnectAccountCard connectUrl={connectUrl} />
+              </>
+            ) : (
+              <ConnectFirstCard connectUrl={connectUrl} />
+            ))}
 
           <TrackingLinkCard
             shareLink={shareLink}

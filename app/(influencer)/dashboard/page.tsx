@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardHome } from "@/features/dashboard-home";
 import { getInstagramProfile } from "@/lib/integrations/instagram";
+import { INSTAGRAM_ENABLED } from "@/lib/flags";
 import { getPostingSettingsAdmin, getOutstandInstagramData } from "@/lib/data/outstand";
 import { getClickCountByProfile, getSalesByProfile } from "@/lib/data";
 import { getMyCampaignStatus } from "@/lib/data/campaigns";
@@ -188,6 +189,7 @@ export default async function DashboardPage() {
       earnings={earnings}
       campaignStatus={campaignStatus}
       bioLinkMissing={bioLinkMissing}
+      instagramEnabled={INSTAGRAM_ENABLED}
     />
   );
 }

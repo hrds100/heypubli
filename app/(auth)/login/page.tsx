@@ -56,7 +56,7 @@ export default async function LoginPage({
         <p>
           Ainda não tem conta?{" "}
           <Link href="/cadastro" className="font-medium text-accent hover:underline">
-            Cadastre-se com Instagram
+            Cadastre-se
           </Link>
         </p>
       </div>

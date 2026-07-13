@@ -1,11 +1,36 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { INSTAGRAM_ENABLED } from "@/lib/flags";
 
-const BENEFITS = [
-  "A gente publica por você — stories, feed e reels",
-  "Comissão recorrente a cada venda pelo seu link",
-  "Conecte seu Instagram em menos de 1 minuto",
-];
+const BENEFITS = INSTAGRAM_ENABLED
+  ? [
+      "A gente publica por você — stories, feed e reels",
+      "Comissão recorrente a cada venda pelo seu link",
+      "Conecte seu Instagram em menos de 1 minuto",
+    ]
+  : [
+      "Seu link exclusivo em menos de 1 minuto",
+      "Comissão recorrente a cada venda pelo seu link",
+      "Acompanhe cliques, vendas e ganhos em tempo real",
+    ];
+
+const HEADLINE = INSTAGRAM_ENABLED ? (
+  <>
+    Seu Instagram
+    <br />
+    vale dinheiro.
+  </>
+) : (
+  <>
+    Sua audiência
+    <br />
+    vale dinheiro.
+  </>
+);
+
+const SUBTITLE = INSTAGRAM_ENABLED
+  ? "Você cuida do conteúdo, a gente cuida do resto. Transforme seus seguidores em renda recorrente."
+  : "Indique produtos que você ama e receba comissão por cada venda. Simples assim.";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -25,15 +50,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </Link>
 
         <div>
-          <h2 className="text-3xl font-bold leading-tight text-foreground">
-            Seu Instagram
-            <br />
-            vale dinheiro.
-          </h2>
-          <p className="mt-4 text-foreground-secondary">
-            Você cuida do conteúdo, a gente cuida do resto. Transforme seus seguidores em
-            renda recorrente.
-          </p>
+          <h2 className="text-3xl font-bold leading-tight text-foreground">{HEADLINE}</h2>
+          <p className="mt-4 text-foreground-secondary">{SUBTITLE}</p>
 
           <ul className="mt-8 space-y-3">
             {BENEFITS.map((benefit) => (

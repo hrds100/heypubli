@@ -4,6 +4,7 @@ import { getInstagramConnection } from "@/lib/data/instagram";
 import { getInstagramProfile, getInstagramMedia } from "@/lib/integrations/instagram";
 import { getPostingSettingsAdmin, getOutstandInstagramData } from "@/lib/data/outstand";
 import { DashboardMetrics } from "@/features/dashboard-metrics";
+import { INSTAGRAM_ENABLED } from "@/lib/flags";
 import type { ProfileMetrics } from "@/features/dashboard-metrics";
 
 export const dynamic = "force-dynamic";
@@ -78,6 +79,9 @@ function buildMetrics(
 }
 
 export default async function MetricasPage() {
+  // Instagram-only page — nothing to show while Instagram is hidden.
+  if (!INSTAGRAM_ENABLED) redirect("/dashboard");
+
   const supabase = await createClient();
   const {
     data: { user },
