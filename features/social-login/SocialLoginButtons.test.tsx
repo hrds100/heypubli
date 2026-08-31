@@ -19,6 +19,7 @@ describe("SocialLoginButtons", () => {
     delete process.env.NEXT_PUBLIC_LOGIN_GOOGLE;
     delete process.env.NEXT_PUBLIC_LOGIN_FACEBOOK;
     delete process.env.NEXT_PUBLIC_LOGIN_LINKEDIN;
+    delete process.env.NEXT_PUBLIC_LOGIN_MICROSOFT;
     mockSignInWithOAuth.mockResolvedValue({ error: null });
   });
 
@@ -48,6 +49,22 @@ describe("SocialLoginButtons", () => {
       provider: "google",
       options: {
         redirectTo: expect.stringContaining("/auth/callback?next=%2Fvendas"),
+      },
+    });
+  });
+
+  it("requests the email scope for Microsoft (Supabase Azure)", async () => {
+    process.env.NEXT_PUBLIC_LOGIN_MICROSOFT = "true";
+    const user = userEvent.setup();
+
+    render(<SocialLoginButtons />);
+    await user.click(screen.getByRole("button", { name: /entrar com microsoft/i }));
+
+    expect(mockSignInWithOAuth).toHaveBeenCalledWith({
+      provider: "azure",
+      options: {
+        redirectTo: expect.stringContaining("/auth/callback?next=%2Fdashboard"),
+        scopes: "email",
       },
     });
   });
