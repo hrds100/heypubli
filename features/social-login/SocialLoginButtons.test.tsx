@@ -19,7 +19,6 @@ describe("SocialLoginButtons", () => {
     delete process.env.NEXT_PUBLIC_LOGIN_GOOGLE;
     delete process.env.NEXT_PUBLIC_LOGIN_FACEBOOK;
     delete process.env.NEXT_PUBLIC_LOGIN_LINKEDIN;
-    delete process.env.NEXT_PUBLIC_LOGIN_APPLE;
     mockSignInWithOAuth.mockResolvedValue({ error: null });
   });
 
@@ -30,13 +29,15 @@ describe("SocialLoginButtons", () => {
 
   it("shows enabled provider buttons and starts OAuth on click", async () => {
     process.env.NEXT_PUBLIC_LOGIN_GOOGLE = "true";
-    process.env.NEXT_PUBLIC_LOGIN_APPLE = "true";
+    process.env.NEXT_PUBLIC_LOGIN_LINKEDIN = "true";
     const user = userEvent.setup();
 
     render(<SocialLoginButtons next="/vendas" />);
 
     const googleButton = screen.getByRole("button", { name: /entrar com google/i });
-    expect(screen.getByRole("button", { name: /entrar com apple/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /entrar com linkedin/i }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /entrar com facebook/i }),
     ).not.toBeInTheDocument();

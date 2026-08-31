@@ -1,28 +1,28 @@
 /*
-  Social login (Google, Facebook, LinkedIn, Apple) via Supabase Auth.
+  Social login (Google, Facebook, LinkedIn, Microsoft) via Supabase Auth.
 
   Each provider is gated by a NEXT_PUBLIC_LOGIN_* flag so buttons only appear
   after the provider is configured in Supabase and the respective developer
   console. OAuth secrets never touch the client — only Supabase holds them.
 */
 
-export type SocialProvider = "google" | "facebook" | "linkedin_oidc" | "apple";
+export type SocialProvider = "google" | "facebook" | "linkedin_oidc" | "azure";
 
-export type SocialProviderKey = "google" | "facebook" | "linkedin" | "apple";
+export type SocialProviderKey = "google" | "facebook" | "linkedin" | "microsoft";
 
 /** Maps our env-flag keys to Supabase `signInWithOAuth` provider ids. */
 export const SUPABASE_PROVIDER: Record<SocialProviderKey, SocialProvider> = {
   google: "google",
   facebook: "facebook",
   linkedin: "linkedin_oidc",
-  apple: "apple",
+  microsoft: "azure",
 };
 
 const FLAG_BY_KEY: Record<SocialProviderKey, string> = {
   google: "NEXT_PUBLIC_LOGIN_GOOGLE",
   facebook: "NEXT_PUBLIC_LOGIN_FACEBOOK",
   linkedin: "NEXT_PUBLIC_LOGIN_LINKEDIN",
-  apple: "NEXT_PUBLIC_LOGIN_APPLE",
+  microsoft: "NEXT_PUBLIC_LOGIN_MICROSOFT",
 };
 
 /** True when a provider flag is explicitly set to "true". */
@@ -37,8 +37,14 @@ export function anySocialLoginEnabled(): boolean {
 
 /** Enabled providers in display order. */
 export function enabledSocialProviders(): SocialProviderKey[] {
-  const order: SocialProviderKey[] = ["google", "facebook", "linkedin", "apple"];
+  const order: SocialProviderKey[] = ["google", "facebook", "linkedin", "microsoft"];
   return order.filter(socialLoginEnabled);
+}
+
+/** Extra OAuth options per provider (e.g. Azure requires the email scope). */
+export function oauthOptionsForProvider(key: SocialProviderKey): { scopes?: string } {
+  if (key === "microsoft") return { scopes: "email" };
+  return {};
 }
 
 /**

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import {
   enabledSocialProviders,
   oauthCallbackUrl,
+  oauthOptionsForProvider,
   socialLoginClientError,
   SUPABASE_PROVIDER,
   type SocialProviderKey,
@@ -30,10 +31,12 @@ export function SocialLoginButtons({ next = "/dashboard" }: Props) {
 
     try {
       const supabase = createClient();
+      const providerOptions = oauthOptionsForProvider(key);
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: SUPABASE_PROVIDER[key],
         options: {
           redirectTo: oauthCallbackUrl(window.location.origin, next),
+          ...providerOptions,
         },
       });
 

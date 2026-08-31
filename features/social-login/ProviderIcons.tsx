@@ -42,10 +42,13 @@ export function LinkedInIcon({ className }: IconProps) {
   );
 }
 
-export function AppleIcon({ className }: IconProps) {
+export function MicrosoftIcon({ className }: IconProps) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
+    <svg className={className} viewBox="0 0 23 23" aria-hidden="true">
+      <path fill="#F25022" d="M1 1h10v10H1z" />
+      <path fill="#7FBA00" d="M12 1h10v10H12z" />
+      <path fill="#00A4EF" d="M1 12h10v10H1z" />
+      <path fill="#FFB900" d="M12 12h10v10H12z" />
     </svg>
   );
 }
@@ -67,8 +70,9 @@ export const PROVIDER_STYLES: Record<
     className: "bg-[#0A66C2] text-white hover:bg-[#095fad] disabled:opacity-60",
     Icon: LinkedInIcon,
   },
-  apple: {
-    className: "bg-black text-white hover:bg-neutral-900 disabled:opacity-60",
-    Icon: AppleIcon,
+  microsoft: {
+    className:
+      "border border-border bg-white text-[#1f1f1f] hover:bg-neutral-50 disabled:opacity-60",
+    Icon: MicrosoftIcon,
   },
 };

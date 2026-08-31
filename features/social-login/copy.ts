@@ -7,6 +7,6 @@ export const SOCIAL_LOGIN_COPY = {
     google: "Entrar com Google",
     facebook: "Entrar com Facebook",
     linkedin: "Entrar com LinkedIn",
-    apple: "Entrar com Apple",
+    microsoft: "Entrar com Microsoft",
   } satisfies Record<SocialProviderKey, string>,
 } as const;

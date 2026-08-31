@@ -17,6 +17,8 @@ test.describe("social login — flags off", () => {
     await expect(page.getByRole("button", { name: /entrar com linkedin/i })).toHaveCount(
       0,
     );
-    await expect(page.getByRole("button", { name: /entrar com apple/i })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /entrar com microsoft/i })).toHaveCount(
+      0,
+    );
   });
 });

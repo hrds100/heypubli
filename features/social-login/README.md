@@ -2,7 +2,7 @@
 
 ## What it does
 
-Renders Google, Facebook, LinkedIn, and Apple sign-in buttons on `/login`, gated by `NEXT_PUBLIC_LOGIN_*` flags. Uses Supabase `signInWithOAuth` and the shared `/auth/callback` route.
+Renders Google, Facebook, LinkedIn, and Microsoft sign-in buttons on `/login`, gated by `NEXT_PUBLIC_LOGIN_*` flags. Uses Supabase `signInWithOAuth` and the shared `/auth/callback` route.
 
 ## Files
 

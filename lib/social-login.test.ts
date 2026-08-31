@@ -4,6 +4,7 @@ import {
   enabledSocialProviders,
   oauthCallbackUrl,
   oauthErrorMessage,
+  oauthOptionsForProvider,
   socialLoginClientError,
   socialLoginEnabled,
   SUPABASE_PROVIDER,
@@ -16,7 +17,7 @@ beforeEach(() => {
   delete process.env.NEXT_PUBLIC_LOGIN_GOOGLE;
   delete process.env.NEXT_PUBLIC_LOGIN_FACEBOOK;
   delete process.env.NEXT_PUBLIC_LOGIN_LINKEDIN;
-  delete process.env.NEXT_PUBLIC_LOGIN_APPLE;
+  delete process.env.NEXT_PUBLIC_LOGIN_MICROSOFT;
 });
 
 afterAll(() => {
@@ -42,22 +43,36 @@ describe("anySocialLoginEnabled", () => {
   });
 
   it("is true when at least one provider is enabled", () => {
-    process.env.NEXT_PUBLIC_LOGIN_APPLE = "true";
+    process.env.NEXT_PUBLIC_LOGIN_FACEBOOK = "true";
     expect(anySocialLoginEnabled()).toBe(true);
   });
 });
 
 describe("enabledSocialProviders", () => {
   it("returns providers in display order", () => {
-    process.env.NEXT_PUBLIC_LOGIN_APPLE = "true";
+    process.env.NEXT_PUBLIC_LOGIN_LINKEDIN = "true";
     process.env.NEXT_PUBLIC_LOGIN_GOOGLE = "true";
-    expect(enabledSocialProviders()).toEqual(["google", "apple"]);
+    expect(enabledSocialProviders()).toEqual(["google", "linkedin"]);
   });
 });
 
 describe("SUPABASE_PROVIDER", () => {
   it("maps linkedin to linkedin_oidc for Supabase Auth", () => {
     expect(SUPABASE_PROVIDER.linkedin).toBe("linkedin_oidc");
+  });
+
+  it("maps microsoft to azure for Supabase Auth", () => {
+    expect(SUPABASE_PROVIDER.microsoft).toBe("azure");
+  });
+});
+
+describe("oauthOptionsForProvider", () => {
+  it("requests the email scope for Microsoft", () => {
+    expect(oauthOptionsForProvider("microsoft")).toEqual({ scopes: "email" });
+  });
+
+  it("returns no extra options for other providers", () => {
+    expect(oauthOptionsForProvider("google")).toEqual({});
   });
 });
 

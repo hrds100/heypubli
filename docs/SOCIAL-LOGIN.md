@@ -1,17 +1,17 @@
 # Social Login (Supabase Auth)
 
-This app supports **Google**, **Facebook**, **LinkedIn (OIDC)**, and **Apple** via Supabase Auth. Provider secrets stay in Supabase and each provider’s developer console — never in this repo.
+This app supports **Google**, **Facebook**, **LinkedIn (OIDC)**, and **Microsoft (Azure)** via Supabase Auth. Provider secrets stay in Supabase and each provider’s developer console — never in this repo.
 
 ## Environment variables
 
 Set these in Vercel (or `.env.local`) **after** the provider is enabled in Supabase:
 
-| Variable                          | When to set                   |
-| --------------------------------- | ----------------------------- |
-| `NEXT_PUBLIC_LOGIN_GOOGLE=true`   | Google OAuth configured       |
-| `NEXT_PUBLIC_LOGIN_FACEBOOK=true` | Facebook Login configured     |
-| `NEXT_PUBLIC_LOGIN_LINKEDIN=true` | LinkedIn OIDC configured      |
-| `NEXT_PUBLIC_LOGIN_APPLE=true`    | Sign in with Apple configured |
+| Variable                           | When to set                  |
+| ---------------------------------- | ---------------------------- |
+| `NEXT_PUBLIC_LOGIN_GOOGLE=true`    | Google OAuth configured      |
+| `NEXT_PUBLIC_LOGIN_FACEBOOK=true`  | Facebook Login configured    |
+| `NEXT_PUBLIC_LOGIN_LINKEDIN=true`  | LinkedIn OIDC configured     |
+| `NEXT_PUBLIC_LOGIN_MICROSOFT=true` | Microsoft (Azure) configured |
 
 Buttons only render when the flag is exactly `"true"`. Any other value hides the button.
 
@@ -59,17 +59,15 @@ Use **LinkedIn (OIDC)**, not the legacy LinkedIn provider.
 
 The frontend calls `signInWithOAuth({ provider: 'linkedin_oidc' })`.
 
-### Apple
+### Microsoft
 
-1. [Apple Developer](https://developer.apple.com/) → Identifiers → Services ID for “Sign in with Apple”.
-2. Configure **Return URLs**:
-   ```
-   https://<project-ref>.supabase.co/auth/v1/callback
-   ```
-3. Supabase → Providers → Apple → Services ID, Team ID, Key ID, and private key (.p8).
-4. Set `NEXT_PUBLIC_LOGIN_APPLE=true` and redeploy.
+Uses Supabase’s **Azure** provider (`provider: 'azure'`). Supabase requires the `email` scope.
 
-Apple requires HTTPS in production. Local testing usually needs a tunnel (e.g. ngrok) unless you use Supabase CLI local auth.
+1. [Azure Portal](https://portal.azure.com/) → Microsoft Entra ID → App registrations → New registration.
+2. **Redirect URI** (Web): `https://<project-ref>.supabase.co/auth/v1/callback`
+3. Under **API permissions**, add Microsoft Graph delegated: `email`, `openid`, `profile`, `User.Read` — then **Grant admin consent**.
+4. Supabase → Providers → **Azure** → Application (client) ID + Client secret.
+5. Set `NEXT_PUBLIC_LOGIN_MICROSOFT=true` and redeploy.
 
 ## App flow
 
@@ -102,12 +100,12 @@ pnpm test app/auth/callback/route.test.ts
 
 ### Sandbox / test modes
 
-| Provider | Notes                                              |
-| -------- | -------------------------------------------------- |
-| Google   | Use OAuth consent screen “Testing” + test users    |
-| Facebook | App in Development mode; add test users in Roles   |
-| LinkedIn | Development tier; add test members to the app      |
-| Apple    | Sandbox Apple IDs; real device/Safari often needed |
+| Provider  | Notes                                            |
+| --------- | ------------------------------------------------ |
+| Google    | Use OAuth consent screen “Testing” + test users  |
+| Facebook  | App in Development mode; add test users in Roles |
+| LinkedIn  | Development tier; add test members to the app    |
+| Microsoft | Use test Microsoft accounts in your Entra tenant |
 
 ### E2E
 
