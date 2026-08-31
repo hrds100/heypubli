@@ -1,13 +1,19 @@
 import Link from "next/link";
 import { EmailLoginForm, PasswordLoginForm } from "@/features/email-login";
+import { SocialLoginButtons } from "@/features/social-login";
+import { SOCIAL_LOGIN_COPY } from "@/features/social-login/copy";
+import { anySocialLoginEnabled } from "@/lib/social-login";
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ erro?: string; modo?: string }>;
+  searchParams: Promise<{ erro?: string; modo?: string; next?: string }>;
 }) {
-  const { erro, modo } = await searchParams;
+  const { erro, modo, next } = await searchParams;
   const passwordMode = modo === "senha";
+  const showSocial = anySocialLoginEnabled();
+  const postLoginPath =
+    next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 
   return (
     <div className="w-full max-w-md space-y-8">
@@ -34,6 +40,22 @@ export default async function LoginPage({
 
       {erro && (
         <div className="rounded-lg bg-error/10 px-4 py-3 text-sm text-error">{erro}</div>
+      )}
+
+      {showSocial && (
+        <div className="space-y-4">
+          <SocialLoginButtons next={postLoginPath} />
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center" aria-hidden="true">
+              <div className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase tracking-wide">
+              <span className="bg-background px-3 text-foreground-secondary">
+                {SOCIAL_LOGIN_COPY.divider}
+              </span>
+            </div>
+          </div>
+        </div>
       )}
 
       {passwordMode ? <PasswordLoginForm /> : <EmailLoginForm />}
